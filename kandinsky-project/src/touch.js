@@ -4,45 +4,74 @@ const cercle = document.getElementById('cercle-jaune');
 let isDragging = false;
 let decalageX = 0;
 let decalageY = 0;
+let taille = 100; // Taille de départ en pixels
+let distanceDepart = 0;
+const doigts = new Map();
 
-// 1. Le doigt touche la forme
-cercle.addEventListener('pointerdown', (e) => {
-  isDragging = true;
-  
-  // On verrouille ce doigt sur le cercle
-  cercle.setPointerCapture(e.pointerId);
-
-  // On calcule l'écart entre le coin de la forme et l'endroit exact où le doigt a touché
-  decalageX = e.clientX - cercle.offsetLeft;
-  decalageY = e.clientY - cercle.offsetTop;
-});
-
-// 2. Le doigt glisse
-cercle.addEventListener('pointermove', (e) => {
-  if (!isDragging) return;
-
-  const nouveauX = e.clientX - decalageX;
-  const nouveauY = e.clientY - decalageY;
-
-  // On déplace la forme sur l'écran tactile
-  cercle.style.left = `${nouveauX}px`;
-  cercle.style.top = `${nouveauY}px`;
-
-  // On envoie les coordonnées en temps réel au vidéoprojecteur
+// Fonction qui applique tout et envoie au VP
+function envoyerAuVP() {
   bus.postMessage({
-    type: 'MOVE_SHAPE',
-    id: 'cercle-jaune',
-    x: nouveauX,
-    y: nouveauY
+    type: 'UPDATE_SHAPE',
+    x: cercle.offsetLeft,
+    y: cercle.offsetTop,
+    taille: taille
   });
+}
+
+// 1. Déplacement + détection des doigts
+cercle.addEventListener('pointerdown', (e) => {
+  cercle.setPointerCapture(e.pointerId);
+  doigts.set(e.pointerId, e);
+
+  if (doigts.size === 1) {
+    isDragging = true;
+    decalageX = e.clientX - cercle.offsetLeft;
+    decalageY = e.clientY - cercle.offsetTop;
+  } else if (doigts.size === 2) {
+    isDragging = false;
+    const [d1, d2] = Array.from(doigts.values());
+    distanceDepart = Math.hypot(d2.clientX - d1.clientX, d2.clientY - d1.clientY);
+  }
 });
 
-// 3. Le doigt se lève (ou geste annulé)
+cercle.addEventListener('pointermove', (e) => {
+  if (!doigts.has(e.pointerId)) return;
+  doigts.set(e.pointerId, e);
+
+  // Déplacement (1 doigt)
+  if (doigts.size === 1 && isDragging) {
+    cercle.style.left = `${e.clientX - decalageX}px`;
+    cercle.style.top = `${e.clientY - decalageY}px`;
+    envoyerAuVP();
+  }
+
+  // Zoom / Dézoom tactile (2 doigts)
+  if (doigts.size === 2) {
+    const [d1, d2] = Array.from(doigts.values());
+    const nouvelleDistance = Math.hypot(d2.clientX - d1.clientX, d2.clientY - d1.clientY);
+    
+    taille += (nouvelleDistance - distanceDepart) * 0.5;
+    taille = Math.max(30, Math.min(400, taille)); // Limite entre 30px et 400px
+    distanceDepart = nouvelleDistance;
+
+    cercle.style.width = `${taille}px`;
+    cercle.style.height = `${taille}px`;
+    envoyerAuVP();
+  }
+});
+
 cercle.addEventListener('pointerup', (e) => {
+  doigts.delete(e.pointerId);
   isDragging = false;
-  cercle.releasePointerCapture(e.pointerId);
 });
 
-cercle.addEventListener('pointercancel', () => {
-  isDragging = false;
-});
+// Zoom / Dézoom à la molette (pratique pour tester sur PC)
+cercle.addEventListener('wheel', (e) => {
+  e.preventDefault();
+  taille += e.deltaY < 0 ? 15 : -15;
+  taille = Math.max(30, Math.min(400, taille));
+
+  cercle.style.width = `${taille}px`;
+  cercle.style.height = `${taille}px`;
+  envoyerAuVP();
+}, { passive: false });
