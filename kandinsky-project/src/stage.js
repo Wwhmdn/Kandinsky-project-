@@ -1,10 +1,10 @@
 import { bus } from './shared/bus.js';
 
-function showLayer(layerName) {
-  console.log('Affichage du calque :', layerName);
-  // Ton code pour afficher la forme ou jouer la note sur la projection
-}
+const cercleVP = document.getElementById('cercle-jaune-vp');
 
 bus.onmessage = ({ data }) => {
-  if (data.type === 'reveal') showLayer(data.layer);
+  if (data.type === 'MOVE_SHAPE') {
+    cercleVP.style.left = `${data.x}px`;
+    cercleVP.style.top = `${data.y}px`;
+  }
 };

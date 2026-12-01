@@ -1,4 +1,19 @@
-#zone-tactile {
-  touch-action: none; /* Désactive le scroll/zoom natif pour laisser le JS gérer */
-  user-select: none;  /* Évite de sélectionner du texte par erreur */
+
+#zone-tactile, #scene {
+  position: relative;
+  width: 100vw;
+  height: 100vh;
+  touch-action: none;
+  user-select: none;
+  overflow: hidden;
+}
+
+#cercle-jaune, #cercle-jaune-vp {
+  position: absolute;
+  width: 100px;
+  height: 100px;
+  background-color: #ffd60a;
+  border-radius: 50%;
+  top: 50px;
+  left: 50px;
 }
