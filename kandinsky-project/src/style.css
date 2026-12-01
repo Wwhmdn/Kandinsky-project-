@@ -1,0 +1,4 @@
+#zone-tactile {
+  touch-action: none; /* Désactive le scroll/zoom natif pour laisser le JS gérer */
+  user-select: none;  /* Évite de sélectionner du texte par erreur */
+}
