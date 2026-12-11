@@ -36,7 +36,6 @@ export function jouerNote(idTouche, estAigu) {
   
   // À COMPLÉTER : appelle la méthode de Tone.js sur `synth` pour jouer `noteComplete` sur une durée de '8n'
   // synth.???(???, ???);
-  synth.Tone(noteComplete, 8n);
-  
+ synth.triggerAttackRelease(noteComplete, '8n');
   return noteComplete;
 }
