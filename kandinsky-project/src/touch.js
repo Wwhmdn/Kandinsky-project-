@@ -75,3 +75,32 @@ cercle.addEventListener('wheel', (e) => {
   cercle.style.height = `${taille}px`;
   envoyerAuVP();
 }, { passive: false });
+
+const touches = document.querySelectorAll('#grid button');
+
+touches.forEach((bouton) => {
+  bouton.addEventListener('pointerdown', (e) => {
+    // 1. Récupère les dimensions et la position du bouton touché
+    const rect = bouton.getBoundingClientRect();
+
+    // 2. Calcule où le doigt a tapé verticalement (0 = tout en haut, 1 = tout en bas)
+    const ratioY = (e.clientY - rect.top) / rect.height;
+
+    // À COMPLÉTER : Détermine si le toucher est dans la moitié haute (aigu) ou basse (grave)
+    const estAigu = ratioY < 0.5; // true si haut, false si bas
+    if (!estAigu) {
+      console.log(`Touche ${bouton.id} touchée dans la moitié basse (grave)`);
+    }
+    else {
+      console.log(`Touche ${bouton.id} touchée dans la moitié haute (aigu)`);
+    }
+
+
+    // 3. Envoie l'info au vidéoprojecteur via ton bus 'museum'
+    bus.postMessage({
+      type: 'PLAY_NOTE',
+      touche: bouton.id, // 'do', 're', 'mi'...
+      estAigu: estAigu
+    });
+  });
+});
