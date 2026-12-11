@@ -1,4 +1,5 @@
 
+
 #zone-tactile, #scene {
   position: relative;
   width: 100vw;
@@ -8,7 +9,7 @@
   overflow: hidden;
 }
 
-#cercle-jaune, #cercle-jaune-vp {
+/* #cercle-jaune, #cercle-jaune-vp {
   position: absolute;
   width: 100px;
   height: 100px;
@@ -16,4 +17,61 @@
   border-radius: 50%;
   top: 50px;
   left: 50px;
+  z-index: 1;
+} */
+
+#grid {
+  display: grid;
+  grid-template-columns: repeat(8, 1fr);
+  gap: 10px;
+  height: 90vh; /* Donne de la hauteur à la grille */
+  padding: 20px; /* Remplace le décalage de 50px */
+  box-sizing: border-box; /* Assure que le padding est inclus dans la taille totale */
+}
+
+#do, #re, #mi, #fa, #sol, #la, #si, #do2 {
+  width: 100%;
+  height: 100%;
+  border-radius:20px;
+  border: none;
+  touch-action: none;
+  
+}
+
+#do {
+  background-color: #aa0303;
+}
+
+#do:hover, #re:hover, #mi:hover, #fa:hover, #sol:hover, #la:hover, #si:hover, #do2:hover {
+  /* background-color: #590202; */
+  /* border: 10px solid #000000; */
+  box-shadow: rgba(0, 0, 0, 0.56) 0px 22px 70px 4px;
+
+}
+#re {
+  background-color: #ffe713;
+}
+
+#mi {
+  background-color: #2d0a79;
+}
+
+#fa {
+  background-color: #0a790a;
+}
+
+#sol {
+  background-color: #790a79;
+}
+
+#la {
+  background-color: #0a7979;
+}
+
+#si {
+  background-color: #79790a;
+}
+
+#do2 {
+  background-color: #e60505;
 }
